@@ -40,3 +40,5 @@ for script in .github/scripts/*.test.sh; do
  [ -f "$script" ] || continue
  bash "$script"
 done
+
+if [ -d fixtures/recruitment ]; then sh scripts/test-recruitment.sh; fi
