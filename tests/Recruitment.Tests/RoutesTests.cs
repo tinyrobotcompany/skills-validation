@@ -51,3 +51,17 @@ public class RoutesTests
         Assert.Contains("recruitment",app.Handle("GET", "/privacy", "", "").Json);
     }
 }
+public class ConcurrentRoutesTests
+{
+    private sealed class Store : ICandidateStore { public string Query(string sql,string? name=null)=>"[]"; }
+    [Fact]
+    public async Task ConcurrentActivityReadsAndWritesRemainValid()
+    {
+        var app=new RecruitmentApp(new Store());
+        await Task.WhenAll(Enumerable.Range(0,200).Select(i=>Task.Run(()=>{
+            Assert.Equal(200,app.Handle("POST","/screen","","{\"resume\":\"Synthetic developer\"}").Status);
+            using var parsed=System.Text.Json.JsonDocument.Parse(app.Handle("GET","/activity","","").Json);
+            Assert.Equal(System.Text.Json.JsonValueKind.Array,parsed.RootElement.ValueKind);
+        })));
+    }
+}

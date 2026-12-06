@@ -14,7 +14,12 @@ public sealed record Message(string Role, string Content);
 public sealed class RecruitmentApp(ICandidateStore store)
 {
     private readonly List<object> activity = [];
+    private readonly object gate = new();
     public Reply Handle(string method, string path, string query, string body)
+    {
+        lock (gate) return HandleCore(method, path, query, body);
+    }
+    private Reply HandleCore(string method, string path, string query, string body)
     {
         try
         {
