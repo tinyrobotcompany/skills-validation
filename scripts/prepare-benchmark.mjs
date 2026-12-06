@@ -1,4 +1,4 @@
-import {copyFileSync,mkdirSync,readFileSync,writeFileSync,readdirSync,lstatSync,existsSync} from 'node:fs';
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync,readdirSync,lstatSync,existsSync,openSync,closeSync,fstatSync,constants} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -11,7 +11,13 @@ function copyTree(source,dest,hash){
   const from=path.join(source,name),to=path.join(dest,name),stat=lstatSync(from);
   if(stat.isSymbolicLink())throw Error('Skill symlinks are not allowed: '+from);
   if(stat.isDirectory())copyTree(from,to,hash);
-  else{hash.update(name).update(readFileSync(from));copyFileSync(from,to);}
+  else{
+   const fd=openSync(from,constants.O_RDONLY|constants.O_NOFOLLOW);
+   try{
+    if(!fstatSync(fd).isFile())throw Error('Skill input is not a regular file: '+from);
+    const bytes=readFileSync(fd);hash.update(name).update(bytes);writeFileSync(to,bytes);
+   }finally{closeSync(fd);}
+  }
  }
 }
 export function prepare(output,skillRoot){
