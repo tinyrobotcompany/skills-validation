@@ -41,3 +41,15 @@ test('skill hash changes when the same file moves to a different directory',()=>
   assert.notEqual(first.skillHash,second.skillHash);
  }finally{rmSync(base,{recursive:true,force:true});}
 });
+test('export cannot be created inside its skill inputs',()=>{
+ const {base,skills}=fixture();
+ try{assert.throws(()=>prepare(skills+'/ethical-hacking/export',skills),/outside the skill root/);assert.ok(!existsSync(skills+'/ethical-hacking/export'));}
+ finally{rmSync(base,{recursive:true,force:true});}
+});
+test('each domain task exposes only its matching skill',()=>{
+ const {base,skills,out}=fixture();
+ try{const m=prepare(out,skills);for(const config of m.configurations){
+  assert.equal(config.tasks.length,3);
+  for(const [i,task] of config.tasks.entries())assert.deepEqual(task.skillDirectories,config.skills?[["ethical-hacking"],["gdpr-compliance-review"],["eu-ai-act-compliance-review"]][i]:[]);
+ }}finally{rmSync(base,{recursive:true,force:true});}
+});

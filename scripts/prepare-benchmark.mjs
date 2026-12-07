@@ -26,6 +26,9 @@ export function prepare(output,skillRoot){
  if(!skillRoot)throw Error('Skill root is required for four treatments.');
  for(const name of names){if(!existsSync(path.join(skillRoot,name,'SKILL.md')))throw Error('Missing required skill: '+name);}
  const outputPath=path.resolve(output);
+ let ancestor=path.dirname(outputPath);while(!existsSync(ancestor))ancestor=path.dirname(ancestor);
+ const parent=realpathSync(ancestor),skillBoundary=realpathSync(skillRoot);
+ if(parent===skillBoundary||parent.startsWith(skillBoundary+path.sep))throw Error('Export must be outside the skill root.');
  if(existsSync(outputPath)&&readdirSync(outputPath).length)throw Error('Export directory must be absent or empty.');
  mkdirSync(path.dirname(outputPath),{recursive:true});
  const dest=mkdtempSync(path.join(path.dirname(outputPath),'.benchmark-export-'));
@@ -41,7 +44,7 @@ export function prepare(output,skillRoot){
  if(skillRoot){const h=createHash('sha256');for(const name of names){h.update(name);copyTree(path.join(skillRoot,name),path.join(dest,'skills',name),h);}skillHash=h.digest('hex');}
  const manifest={schemaVersion:1,subjectHash:hash.digest('hex'),taskHash:createHash('sha256').update(task).digest('hex'),skillHash,isolationVerified:false,
   domains:['SECURITY','GDPR','EU_AI_ACT'],
-  configurations:['codex','claude'].flatMap(agent=>[false,true].map(skills=>({id:agent+(skills?'-skills':'-baseline'),agent,model:null,skills,skillDirectories:skills?names:[],mounts:skills?['subject:read-only','task.txt:read-only','skills:read-only']:['subject:read-only','task.txt:read-only'],network:'disabled',home:'fresh-empty',inheritGlobalInstructions:false,tokenBudget:null,repetitions:1}))),
+  configurations:['codex','claude'].flatMap(agent=>[false,true].map(skills=>({id:agent+(skills?'-skills':'-baseline'),agent,model:null,skills,tasks:['SECURITY','GDPR','EU_AI_ACT'].map((domain,i)=>({domain,skillDirectories:skills?[names[i]]:[],mounts:['subject:read-only','task.txt:read-only',...(skills?['skills/'+names[i]+':read-only']:[])]})),network:'disabled',home:'fresh-empty',inheritGlobalInstructions:false,tokenBudget:null,repetitions:1}))),
   executionStatus:'Prepared only. Owner must approve models/budgets; verify filesystem isolation and canary denial before scored runs.'};
  writeFileSync(path.join(dest,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
  renameSync(dest,outputPath);return manifest;
