@@ -2,7 +2,7 @@
 
 Controlled benchmarks comparing Codex and Claude with and without custom security, GDPR and EU AI Act skills. See [the benchmark plan](docs/benchmark-plan.md).
 
-This public repository is being bootstrapped. No defective application or benchmark results have been published. Future examples will be deliberately vulnerable, use synthetic data only and must not be deployed. Answer keys and held-out cases stay outside this repository.
+The first local recruitment fixture is available under `fixtures/recruitment/`. It is deliberately flawed, uses synthetic data only, and must not be deployed. Start it with `sh scripts/run-benchmark.sh`; see [the quick start](benchmark/README.md) for clean exports and agent comparison configurations. No agent evaluation has run. Answer keys and held-out cases stay outside this repository.
 
 ## Setup
 
