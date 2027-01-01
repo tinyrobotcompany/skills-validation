@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           allow-unsafe-pr-checkout: true
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: javascript-typescript, actions
           queries: security-extended
@@ -40,12 +40,12 @@ jobs:
       # This job runs only pinned actions: with security-events: write it must not run
       # repository code. The high-severity gate runs in the read-only aggregate job.
       # Each step that uses an action opens with its uses key, so pin-only bumps need no changeset.
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         id: analyze
         with:
           upload: never
           output: ${{ runner.temp }}/codeql-results
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         name: Upload JavaScript/TypeScript results
         if: ${{ !cancelled() && steps.analyze.outcome == 'success' }}
         with:
@@ -53,7 +53,7 @@ jobs:
           sha: ${{ github.event.pull_request.head.sha || github.sha }}
           sarif_file: ${{ runner.temp }}/codeql-results/javascript.sarif
           category: /language:javascript-typescript
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         name: Upload GitHub Actions results
         if: ${{ !cancelled() && steps.analyze.outcome == 'success' }}
         with:
